@@ -214,7 +214,6 @@ std::vector<long long> razlikaRegisterjev(const std::vector<long long>& reg1, st
 void simuliraj(std::vector<Vrstica> ukaziZanke, std::vector<long long>& seznamRegistrov) {
 
 	int index = 0;
-	int test = 0;
 
 	while (index >= 0 && index < ukaziZanke.size())
 		opraviUkaz(ukaziZanke[index], seznamRegistrov, index, ukaziZanke);
@@ -296,7 +295,6 @@ int izvediUkaze2(std::vector<Vrstica> seznamVrstic, const Register& reg, const R
 		seznamRegistrov[static_cast<size_t>(ponastavljenReg)] = ponastavljenVal;
 
 	int index = 0;
-	int test = 0;
 
 	while (index >= 0 && index < seznamVrstic.size())
 		opraviUkaz2(seznamVrstic[index], seznamRegistrov, index, seznamVrstic);
