@@ -244,57 +244,6 @@ Tocka zamikTock(const std::map<int, Tocka>& seznamTock, const int& iskanID, cons
 		zrcaljenje(seznamTockSkrajsan);
 	}
 
-	//for (int i = 0; i < 4; i++) {
-	//
-	//	if (pravilnaRazlikaTock(seznamTockSkrajsan, koncneLokacije))
-	//		return seznamTockSkrajsan[iskanID] + Tocka(koncneLokacije.begin()->second - seznamTockSkrajsan[koncneLokacije.begin()->first]);
-	//
-	//	rotacija(seznamTockSkrajsan, velikost);
-	//}
-	//
-	//zrcaljenje(seznamTockSkrajsan);
-	//
-	//for (int i = 0; i < 4; i++) {
-	//
-	//	if (pravilnaRazlikaTock(seznamTockSkrajsan, koncneLokacije))
-	//		return seznamTockSkrajsan[iskanID] + Tocka(koncneLokacije.begin()->second - seznamTockSkrajsan[koncneLokacije.begin()->first]);
-	//
-	//	rotacija(seznamTockSkrajsan, velikost);
-	//}
-
-	//if (pravilnaRazlikaTock(seznamTockSkrajsan, koncneLokacije)) 
-	//	return seznamTockSkrajsan[iskanID] + Tocka(koncneLokacije.begin()->second - seznamTockSkrajsan[koncneLokacije.begin()->first]);
-	//
-	//rotacija(seznamTockSkrajsan, velikost);
-	//if (pravilnaRazlikaTock(seznamTockSkrajsan, koncneLokacije)) 
-	//	return seznamTockSkrajsan[iskanID] + Tocka(koncneLokacije.begin()->second - seznamTockSkrajsan[koncneLokacije.begin()->first]);
-	//
-	//rotacija(seznamTockSkrajsan, velikost);
-	//if (pravilnaRazlikaTock(seznamTockSkrajsan, koncneLokacije)) 
-	//	return seznamTockSkrajsan[iskanID] + Tocka(koncneLokacije.begin()->second - seznamTockSkrajsan[koncneLokacije.begin()->first]);
-	//
-	//rotacija(seznamTockSkrajsan, velikost);
-	//if (pravilnaRazlikaTock(seznamTockSkrajsan, koncneLokacije)) 
-	//	return seznamTockSkrajsan[iskanID] + Tocka(koncneLokacije.begin()->second - seznamTockSkrajsan[koncneLokacije.begin()->first]);
-	//
-	//rotacija(seznamTockSkrajsan, velikost);
-	//zrcaljenje(seznamTockSkrajsan);
-	//if (pravilnaRazlikaTock(seznamTockSkrajsan, koncneLokacije)) 
-	//	return seznamTockSkrajsan[iskanID] + Tocka(koncneLokacije.begin()->second - seznamTockSkrajsan[koncneLokacije.begin()->first]);
-	//
-	//rotacija(seznamTockSkrajsan, velikost);
-	//if (pravilnaRazlikaTock(seznamTockSkrajsan, koncneLokacije)) 
-	//	return seznamTockSkrajsan[iskanID] + Tocka(koncneLokacije.begin()->second - seznamTockSkrajsan[koncneLokacije.begin()->first]);
-	//
-	//rotacija(seznamTockSkrajsan, velikost);
-	//if (pravilnaRazlikaTock(seznamTockSkrajsan, koncneLokacije)) 
-	//	return seznamTockSkrajsan[iskanID] + Tocka(koncneLokacije.begin()->second - seznamTockSkrajsan[koncneLokacije.begin()->first]);
-	//
-	//rotacija(seznamTockSkrajsan, velikost);
-	//if (pravilnaRazlikaTock(seznamTockSkrajsan, koncneLokacije)) 
-	//	return seznamTockSkrajsan[iskanID] + Tocka(koncneLokacije.begin()->second - seznamTockSkrajsan[koncneLokacije.begin()->first]);
-
-
 	return Tocka(-1, -1);
 }
 
