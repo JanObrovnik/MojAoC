@@ -1,7 +1,7 @@
 /*
 	t = 53:54 min
 	zelo lahko
-	t + 4:54:19 + 5:43:19 + 4:25:47 ur
+	t = 15:03:25 ur
 	zelo tezko
 */
 
@@ -147,27 +147,16 @@ bool lahkoDolocimo(const Ukaz& ukaz, const std::map<std::string, std::pair<int, 
 }
 
 void dolociDekleracija(const Ukaz& ukaz, std::map<std::string, std::pair<int, int>>& tabelaVrednosti) {
-	if (tabelaVrednosti.contains(ukaz.naziv))
-		std::cout << "NAPAKA - dolociDekleracija\n";
 	tabelaVrednosti[ukaz.naziv] = { ukaz.val1, ukaz.val2 };
 }
 void dolociPrimerjava(const Ukaz& ukaz, std::map<std::string, std::pair<int, int>>& tabelaVrednosti) {
-	if (tabelaVrednosti.contains(ukaz.naziv))
-		std::cout << "NAPAKA - dolociPrimerjava\n";
 	const int val1 = tabelaVrednosti.at(ukaz.navezava1).first + ukaz.val1;
 	const int val2 = tabelaVrednosti.at(ukaz.navezava1).second + ukaz.val2;
 	tabelaVrednosti[ukaz.naziv] = { val1,val2 };
 }
 void dolociVmesna(const Ukaz& ukaz, std::map<std::string, std::pair<int, int>>& tabelaVrednosti) {
-	if (tabelaVrednosti.contains(ukaz.naziv)) {
-		std::cout << "NAPAKA - dolociVmesna - DELA\n";
-		std::cout << ukaz.naziv << '\n';
-		return;
-	}
 	const int val1 = (tabelaVrednosti.at(ukaz.navezava1).first  + tabelaVrednosti.at(ukaz.navezava2).first)  / 2;
 	const int val2 = (tabelaVrednosti.at(ukaz.navezava1).second + tabelaVrednosti.at(ukaz.navezava2).second) / 2;
-	if (tabelaVrednosti.contains(ukaz.naziv))
-		std::cout << tabelaVrednosti[ukaz.naziv] << " | " << std::pair<int,int>{ val1, val2 };
 	tabelaVrednosti[ukaz.naziv] = { val1,val2 };
 }
 
@@ -211,12 +200,10 @@ std::pair<int, int> poisciIskanoVrednost1(std::vector<Ukaz> seznamUkazov, const 
 std::map<std::string, std::vector<Ukaz>> preurediSeznamUkazov(const std::vector<Ukaz>& seznamUkazov) {
 
 	std::map<std::string, std::vector<Ukaz>> novMapUkazov;
-	//std::set<std::string> novSetUkazov;
 
 	for (const Ukaz& ukaz : seznamUkazov) {
 		
 		novMapUkazov[ukaz.naziv].push_back(ukaz);
-		//novSetUkazov.insert(ukaz.naziv);
 		
 		if (ukaz.vrsta == Vrsta::PRIMERJAVA) {
 			Ukaz novUkaz = ukaz;
@@ -226,7 +213,6 @@ std::map<std::string, std::vector<Ukaz>> preurediSeznamUkazov(const std::vector<
 			novUkaz.val1 *= -1;
 			novUkaz.val2 *= -1;
 			novMapUkazov[novUkaz.naziv].push_back(novUkaz);
-			//novSetUkazov.insert(novUkaz.naziv);
 		}
 		else if (ukaz.vrsta == Vrsta::VMESNA) {
 			Ukaz novUkaz;
@@ -236,23 +222,22 @@ std::map<std::string, std::vector<Ukaz>> preurediSeznamUkazov(const std::vector<
 			novUkaz.navezava1 = ukaz.naziv;
 			novUkaz.navezava2 = ukaz.navezava2;
 			novMapUkazov[novUkaz.naziv].push_back(novUkaz);
-			//novSetUkazov.insert(novUkaz.naziv);
 
 			novUkaz.naziv = ukaz.navezava2;
 			novUkaz.navezava1 = ukaz.naziv;
 			novUkaz.navezava2 = ukaz.navezava1;
 			novMapUkazov[novUkaz.naziv].push_back(novUkaz);
-			//novSetUkazov.insert(novUkaz.naziv);
 		}
 	}
 
-	//int st = 0;
-	//for (auto it1 = novMapUkazov.begin(); it1 != novMapUkazov.end(); it1++)
-	//	st += it1->second.size();
-	//std::cout << "st: " << st << '\n';
-
 	{
-		std::vector<Ukaz> seznamEnakihUkazov;
+		//   A
+		//  B C
+		//   D
+		//
+		// A = B
+
+		std::vector<Ukaz> seznamUkazovZaDodat;
 
 		for (auto it1 = novMapUkazov.begin(); it1 != novMapUkazov.end(); it1++) {
 			for (const Ukaz& ukaz1 : it1->second) {
@@ -267,25 +252,29 @@ std::map<std::string, std::vector<Ukaz>> preurediSeznamUkazov(const std::vector<
 
 							novUkaz.naziv = ukaz1.naziv;
 							novUkaz.navezava1 = ukaz2.naziv;
-							seznamEnakihUkazov.push_back(novUkaz);
+							seznamUkazovZaDodat.push_back(novUkaz);
 
 							novUkaz.naziv = ukaz2.naziv;
 							novUkaz.navezava1 = ukaz1.naziv;
-							seznamEnakihUkazov.push_back(novUkaz);
-
-							//preskoceni.insert(ukaz1.navezava1);
-							//preskoceni.insert(ukaz1.navezava2);
+							seznamUkazovZaDodat.push_back(novUkaz);
 						}
 					}
 				}
 			}
 		}
 
-		for (const Ukaz& ukaz : seznamEnakihUkazov)
+		for (const Ukaz& ukaz : seznamUkazovZaDodat)
 			novMapUkazov[ukaz.naziv].push_back(ukaz);
 	}
 
 	{
+		//   A
+		//  B C
+		//  D E
+		//   F
+		//
+		// A = F + (C - E)
+
 		std::vector<Ukaz> seznamUkazovZaDodat;
 
 		for (int i = 0; i < seznamUkazov.size(); i++) {
@@ -308,7 +297,6 @@ std::map<std::string, std::vector<Ukaz>> preurediSeznamUkazov(const std::vector<
 									ukaz.navezava1 == seznamUkazov[j].naziv && ukaz.navezava2 == seznamUkazov[i].navezava1 ||
 									ukaz.navezava1 == seznamUkazov[j].navezava1 && ukaz.navezava2 == seznamUkazov[i].navezava1) {
 
-									//std::cout << ukaz.naziv << ": " << ukaz.navezava1 << ',' << ukaz.navezava2 << '\n';
 									seznamUkazovPovezav.push_back(ukaz);
 								}
 							}
@@ -330,10 +318,6 @@ std::map<std::string, std::vector<Ukaz>> preurediSeznamUkazov(const std::vector<
 													novNovUkaz.navezava1 == seznamUkazov[j].naziv ||
 													novNovUkaz.navezava1 == seznamUkazov[j].navezava1) {
 
-													//std::cout << "-------------------------------------\n";
-													//novUkaz.print();
-													//novNovUkaz.print();
-
 													Ukaz dodanUkaz;
 													dodanUkaz.vrsta = Vrsta::PRIMERJAVA;
 
@@ -348,11 +332,6 @@ std::map<std::string, std::vector<Ukaz>> preurediSeznamUkazov(const std::vector<
 													dodanUkaz.val1 = - novUkaz.val1;
 													dodanUkaz.val2 = - novUkaz.val2;
 													seznamUkazovZaDodat.push_back(dodanUkaz);
-
-													//preskoceni.insert(seznamUkazov[i].naziv);
-													//preskoceni.insert(seznamUkazov[i].navezava1);
-													//preskoceni.insert(seznamUkazov[j].naziv);
-													//preskoceni.insert(seznamUkazov[j].navezava1);
 												}
 											}
 										}
@@ -365,13 +344,16 @@ std::map<std::string, std::vector<Ukaz>> preurediSeznamUkazov(const std::vector<
 			}
 		}
 
-		for (const Ukaz& ukaz : seznamUkazovZaDodat) {
+		for (const Ukaz& ukaz : seznamUkazovZaDodat)
 			novMapUkazov[ukaz.naziv].push_back(ukaz);
-			//ukaz.print();
-		}
 	}
 
 	{
+		//   A   B
+		//  C D D E
+		//
+		// C = E
+
 		std::vector<Ukaz> seznamUkazovZaDodat;
 
 		for (int i = 0; i < seznamUkazov.size(); i++) {
@@ -394,9 +376,6 @@ std::map<std::string, std::vector<Ukaz>> preurediSeznamUkazov(const std::vector<
 						ukaz.naziv = seznamUkazov[j].navezava2;
 						ukaz.navezava1 = seznamUkazov[i].navezava2;
 						seznamUkazovZaDodat.push_back(ukaz);
-
-						//preskoceni.insert(seznamUkazov[i].naziv);
-						//preskoceni.insert(seznamUkazov[i].navezava1);
 					}
 					else if (seznamUkazov[i].navezava1 == seznamUkazov[j].navezava2) {
 						Ukaz ukaz;
@@ -409,9 +388,6 @@ std::map<std::string, std::vector<Ukaz>> preurediSeznamUkazov(const std::vector<
 						ukaz.naziv = seznamUkazov[j].navezava1;
 						ukaz.navezava1 = seznamUkazov[i].navezava2;
 						seznamUkazovZaDodat.push_back(ukaz);
-
-						//preskoceni.insert(seznamUkazov[i].naziv);
-						//preskoceni.insert(seznamUkazov[i].navezava1);
 					}
 					else if (seznamUkazov[i].navezava2 == seznamUkazov[j].navezava1) {
 						Ukaz ukaz;
@@ -424,9 +400,6 @@ std::map<std::string, std::vector<Ukaz>> preurediSeznamUkazov(const std::vector<
 						ukaz.naziv = seznamUkazov[j].navezava2;
 						ukaz.navezava1 = seznamUkazov[i].navezava1;
 						seznamUkazovZaDodat.push_back(ukaz);
-
-						//preskoceni.insert(seznamUkazov[i].naziv);
-						//preskoceni.insert(seznamUkazov[i].navezava2);
 					}
 					else if (seznamUkazov[i].navezava2 == seznamUkazov[j].navezava2) {
 						Ukaz ukaz;
@@ -439,45 +412,14 @@ std::map<std::string, std::vector<Ukaz>> preurediSeznamUkazov(const std::vector<
 						ukaz.naziv = seznamUkazov[j].navezava1;
 						ukaz.navezava1 = seznamUkazov[i].navezava1;
 						seznamUkazovZaDodat.push_back(ukaz);
-
-						//preskoceni.insert(seznamUkazov[i].naziv);
-						//preskoceni.insert(seznamUkazov[i].navezava2);
 					}
 				}
 			}
 		}
 
-		for (const Ukaz& ukaz : seznamUkazovZaDodat) {
+		for (const Ukaz& ukaz : seznamUkazovZaDodat)
 			novMapUkazov[ukaz.naziv].push_back(ukaz);
-			//ukaz.print();
-		}
 	}
-
-
-	//std::cout << seznamEnakihUkazov.size() << '\n';
-	//
-	//st = 0;
-	//for (auto it1 = novMapUkazov.begin(); it1 != novMapUkazov.end(); it1++) {
-	//	std::cout << it1->second.size() << '\t' << it1->first << '\n';
-	//}
-	//std::cout << "st: " << st << '\n';
-
-	//std::cout << novMapUkazov.size() << " | " << seznamUkazov.size() << '\n';
-
-	//std::cout << "DFMKFS: \n";
-	//for (Ukaz ukaz : novMapUkazov["DFMKFS"])
-	//	ukaz.print();
-	//std::cout << "GTCF: \n";
-	//for (Ukaz ukaz : novMapUkazov["GTCF"])
-	//	ukaz.print();
-
-	//for (auto it1 = novMapUkazov.begin(); it1 != novMapUkazov.end(); it1++) {
-	//	for (const Ukaz& ukaz1 : it1->second) {
-	//		if (ukaz1.vrsta == ENAKA)
-	//			std::cout << "-- dela: " << ukaz1.naziv << " | " << ukaz1.navezava1 << '\n';
-	//	}
-	//}
-
 
 	return novMapUkazov;
 }
