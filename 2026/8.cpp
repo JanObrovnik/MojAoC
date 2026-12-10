@@ -1,6 +1,8 @@
 /*
 	t = 44:09 min
 	neverjetno lahko
+	t = 2:57:12 ur
+	srednja tezavnost
 */
 
 #include <iostream>
@@ -9,7 +11,7 @@
 #include <string_view>
 
 
-void preberiPodatke(const std::string& pot, std::string& seed, int& zacetek, int& dolzina) {
+void preberiPodatke(const std::string& pot, std::string& seed, unsigned long long& zacetek, unsigned long long& dolzina) {
 
 	std::fstream podatki;
 	podatki.open(pot, std::ios::in);
@@ -34,7 +36,7 @@ void preberiPodatke(const std::string& pot, std::string& seed, int& zacetek, int
 }
 
 
-void razsiriGeslo(std::string& geslo, int koncnaDolzina) {
+void razsiriGeslo(std::string& geslo, const unsigned long long koncnaDolzina) {
 
 	int i = 1;
 
@@ -48,7 +50,7 @@ void razsiriGeslo(std::string& geslo, int koncnaDolzina) {
 	}
 }
 
-std::string odcitajGeslo(const std::string& seed, const int& zacetek, const int& dolzina) {
+std::string odcitajGeslo(const std::string& seed, const unsigned long long& zacetek, const unsigned long long& dolzina) {
 
 	std::string geslo = seed;
 
@@ -58,17 +60,62 @@ std::string odcitajGeslo(const std::string& seed, const int& zacetek, const int&
 }
 
 
+inline unsigned long long dolzinaZaporedja(const unsigned long long& max) {
+
+	unsigned long long resitev = (1 + max) * max / 2;
+
+	return resitev;
+}
+inline std::pair<unsigned long long, unsigned long long> mestoVKorakVmesni(const unsigned long long& dolzina) {
+
+	float korak = (-1. + sqrt(1. - 4. * -2. * dolzina)) / 2.;
+	
+	unsigned long long resitev1 = floorf(korak);
+	unsigned long long resitev2 = dolzina - dolzinaZaporedja(resitev1);
+
+	return { resitev1,resitev2 };
+}
+inline unsigned long long mestoVKorak(const unsigned long long& dolzina) {
+
+	std::pair<unsigned long long, unsigned long long> resitev = mestoVKorakVmesni(dolzina);
+
+	return resitev.first + resitev.first - resitev.second;
+}
+
+std::string odcitajGesloOptimizirano(const std::string& seed, const unsigned long long& zacetek, const unsigned long long& dolzina) {
+
+	std::string geslo = "";
+
+	for (int i = 0; i < dolzina; i++) {
+
+		unsigned long long mestoPredhodnje = mestoVKorak(zacetek + i - seed.size() - 1);
+
+		while (mestoPredhodnje >= seed.size())
+			mestoPredhodnje = mestoVKorak(mestoPredhodnje - seed.size());
+
+		geslo.push_back(seed[mestoPredhodnje]);
+	}
+
+	return geslo;
+}
+
+
 int main() {
 
+	unsigned long long dodatek = 100'000'000'000'000;
+
 	std::string seed;
-	int zacetek, dolzina;
+	unsigned long long zacetek, dolzina;
 
 	preberiPodatke("2026/8.txt", seed, zacetek, dolzina);
 	//std::cout << seed << " | " << zacetek << " | " << dolzina << '\n';
 
 
 	std::string resitev1 = odcitajGeslo(seed, zacetek, dolzina);
-	std::cout << "Geslo je " << resitev1 << ".\n";
+	std::cout << "Geslo 1 je " << resitev1 << ".\n";
+
+	std::string resitev2 = odcitajGesloOptimizirano(seed, zacetek + dodatek, dolzina);
+	std::cout << "Geslo 2 je " << resitev2 << ".\n";
 
 
 	return 0;
